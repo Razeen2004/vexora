@@ -1,10 +1,10 @@
 # Deploy everything with ONE command:   docker compose up -d --build
 # Website: http://<server>:3000      Admin: http://<server>:3000/admin
 #
-# Nothing needs to be configured. On first start the admin password and the
-# signing secret are generated automatically (see: docker compose logs web).
-# Optional overrides: put ADMIN_USERNAME, ADMIN_PASSWORD, COOKIE_SECURE=true,
-# POSTGRES_PASSWORD in a ".env" file next to this one.
+# Nothing needs to be configured. On first start the signing secret is generated
+# and the admin account (adminuser / adminuser) is seeded into the database once.
+# Change the password right away in Admin -> Settings.
+# Optional overrides: COOKIE_SECURE=true, POSTGRES_PASSWORD in a ".env" file.
 #
 # Data (enquiries, SMTP settings, analytics) lives in the "pgdata" volume,
 # generated secrets in the "secrets" volume. Both survive restarts and rebuilds.
@@ -37,8 +37,6 @@ services:
       - secrets:/secrets
     environment:
       DATABASE_URL: postgres://vexora:${POSTGRES_PASSWORD:-vexora-internal-db}@db:5432/vexora
-      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       SESSION_SECRET: ${SESSION_SECRET:-}
       # Set to "true" once the site is served over HTTPS
       COOKIE_SECURE: ${COOKIE_SECURE:-false}

@@ -16,7 +16,7 @@ export default async function LoginPage() {
           <LoginForm />
         ) : (
           <p className="adm-msg err">
-            Admin is not configured. Set <code>ADMIN_PASSWORD</code> and <code>SESSION_SECRET</code> in <code>.env.local</code>, then restart the server.
+            Admin is not configured. Set <code>SESSION_SECRET</code> in <code>.env.local</code>, then restart the server.
           </p>
         )}
       </div>

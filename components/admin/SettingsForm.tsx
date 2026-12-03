@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { saveSettings, sendTest } from "@/app/admin/actions";
+import { changeAdminPassword, saveSettings, sendTest } from "@/app/admin/actions";
 import type { SmtpPublic } from "@/lib/settings";
 
-export default function SettingsForm({ initial }: { initial: SmtpPublic }) {
+export default function SettingsForm({ initial, username }: { initial: SmtpPublic; username: string }) {
   const [saved, saveAction, saving] = useActionState(saveSettings, null);
+  const [pw, pwAction, changing] = useActionState(changeAdminPassword, null);
   const [test, testAction, testing] = useActionState(sendTest, null);
 
   return (
@@ -43,6 +44,19 @@ export default function SettingsForm({ initial }: { initial: SmtpPublic }) {
         {test?.message && <p className={test.ok ? "adm-msg ok" : "adm-msg err"} role="status">{test.message}</p>}
         <div className="adm-actions"><button className="btn" disabled={testing || !initial.hasPass}>{testing ? "Sending…" : "Send test email"}</button></div>
         {!initial.hasPass && <p className="adm-hint">Save an app password first.</p>}
+      </form>
+
+      <form action={pwAction} className="adm-card adm-form" key={pw?.ok ? "done" : "form"}>
+        <h2>Admin password</h2>
+        <p className="adm-hint">Signed in as <b>{username}</b>. Change the password used to sign in to this admin area.</p>
+        <input type="text" name="username" value={username} autoComplete="username" readOnly hidden />
+        <label className="adm-field"><span>Current password</span><input name="current" type="password" autoComplete="current-password" required /></label>
+        <div className="adm-row2">
+          <label className="adm-field"><span>New password (min 8 characters)</span><input name="next" type="password" autoComplete="new-password" minLength={8} required /></label>
+          <label className="adm-field"><span>Repeat new password</span><input name="again" type="password" autoComplete="new-password" minLength={8} required /></label>
+        </div>
+        {pw?.message && <p className={pw.ok ? "adm-msg ok" : "adm-msg err"} role="status">{pw.message}</p>}
+        <div className="adm-actions"><button className="btn primary" disabled={changing}>{changing ? "Changing…" : "Change password"}</button></div>
       </form>
 
       <section className="adm-card">

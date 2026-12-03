@@ -6,7 +6,7 @@ Studio website (Next.js) with a built-in admin area: analytics, contact-form enq
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in ADMIN_PASSWORD and SESSION_SECRET
+cp .env.example .env.local   # then fill in SESSION_SECRET (admin login: adminuser / adminuser)
 npm run dev
 ```
 
@@ -23,16 +23,16 @@ The compose file starts the website and a PostgreSQL database. All important dat
    docker compose up -d --build
    ```
 
-2. Get the auto-generated admin password: `docker compose logs web` (or `docker compose exec web cat /secrets/admin_password`).
-   To choose your own, put `ADMIN_USERNAME` / `ADMIN_PASSWORD` in a `.env` file next to `docker-compose.yml`.
-3. Website: http://localhost:3000 — admin: http://localhost:3000/admin
+2. Website: http://localhost:3000 — admin: http://localhost:3000/admin
+3. Sign in with `adminuser` / `adminuser` (seeded once on the first deploy), then change the password in **Admin → Settings → Admin password**.
 
 ### Where is what stored?
 
 | Data | Location |
 | --- | --- |
 | Enquiries, analytics, SMTP settings | PostgreSQL (`pgdata` volume). The SMTP password is AES-encrypted. |
-| Admin username and password | `.env` or auto-generated into the `secrets` volume, never in the database or git. |
+| Admin username and password | PostgreSQL (`settings` table), password stored only as a salted scrypt hash. Seeded once; never overwritten by later deploys. |
+| Cookie-signing secret | Auto-generated into the `secrets` volume. |
 
 ### Backup and restore
 
