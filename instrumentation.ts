@@ -1,10 +1,7 @@
-// Runs once when the server boots: creates the first admin account if none exists.
+// Runs once when the server boots. The Node-only work lives in its own file so the
+// Edge bundle never tries to resolve fs/crypto/pg.
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  try {
-    const { seedAdmin } = await import("./lib/admin");
-    await seedAdmin();
-  } catch (e) {
-    console.error("[seed] could not seed admin:", e instanceof Error ? e.message : e);
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    await import("./instrumentation-node");
   }
 }
