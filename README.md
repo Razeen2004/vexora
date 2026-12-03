@@ -17,13 +17,17 @@ Without `DATABASE_URL` the app stores data in local JSON files in `data/` (git-i
 The compose file starts the website and a PostgreSQL database. All important data
 (enquiries, SMTP settings, analytics) lives in the `pgdata` Docker volume, so it survives restarts and rebuilds.
 
-1. Start (one command, nothing to configure):
+1. Start:
 
    ```bash
-   docker compose up -d --build
+   # on your own computer (publishes http://localhost:3100)
+   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+   # on a server behind Easypanel/Traefik: just deploy docker-compose.yml
    ```
 
-2. Website: http://localhost:3000 — admin: http://localhost:3000/admin
+2. Website: http://localhost:3100 — admin: http://localhost:3100/admin
+   (Port busy? Set `WEB_PORT=xxxx` in a `.env` file.) On a server, the main compose file publishes no host port;
+   in Easypanel add a domain for service `web`, port `3000`.
 3. Sign in with `adminuser` / `adminuser` (seeded once on the first deploy), then change the password in **Admin → Settings → Admin password**.
 
 ### Where is what stored?

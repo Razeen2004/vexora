@@ -1,0 +1,6 @@
+# Adds a host port for running on your own computer (see docker-compose.yml).
+# Port busy? Set WEB_PORT=xxxx in a ".env" file.
+services:
+  web:
+    ports:
+      - "${WEB_PORT:-3100}:3000"

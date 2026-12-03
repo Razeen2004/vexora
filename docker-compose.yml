@@ -1,10 +1,12 @@
-# Deploy everything with ONE command:   docker compose up -d --build
-# Website: http://<server>:3000      Admin: http://<server>:3000/admin
+# Deploy (Easypanel / any server with a reverse proxy):  docker compose up -d --build
+#   -> point the domain at service "web", port 3000.  Admin: /admin
+# Run on your own computer instead (publishes http://localhost:3100):
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
 #
 # Nothing needs to be configured. On first start the signing secret is generated
 # and the admin account (adminuser / adminuser) is seeded into the database once.
 # Change the password right away in Admin -> Settings.
-# Optional overrides: COOKIE_SECURE=true, POSTGRES_PASSWORD in a ".env" file.
+# Optional overrides in a ".env" file: COOKIE_SECURE=true, POSTGRES_PASSWORD.
 #
 # Data (enquiries, SMTP settings, analytics) lives in the "pgdata" volume,
 # generated secrets in the "secrets" volume. Both survive restarts and rebuilds.
@@ -31,8 +33,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "3000:3000"
+    # No host port is published (so nothing can clash on a shared server). A reverse
+    # proxy such as Easypanel/Traefik should forward the domain to web:3000.
+    expose:
+      - "3000"
     volumes:
       - secrets:/secrets
     environment:
