@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { track } from "@/lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { kinds, projects as allProjects, type Project } from "@/lib/projects";
 
@@ -125,6 +126,7 @@ function Modal({ projects, index, onClose, onChange }: { projects: Project[]; in
 
   // new video: restart
   useEffect(() => {
+    track({ type: "video", label: p.title });
     setTime(0);
     setDur(0);
     const v = videoRef.current;

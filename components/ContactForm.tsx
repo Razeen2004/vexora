@@ -1,27 +1,47 @@
 "use client";
 
-import { FormEvent } from "react";
+import { FormEvent, useState } from "react";
 
 const EMAIL = "vexoradesign96@gmail.com";
 
 export default function ContactForm() {
-  // No backend yet: submitting opens the visitor's mail client with the details pre-filled.
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState("");
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const d = new FormData(e.currentTarget);
-    const body = [
-      `Name: ${d.get("name")}`,
-      `Email: ${d.get("email")}`,
-      `Service: ${d.get("type")}`,
-      `Budget: ${d.get("budget")}`,
-      "",
-      String(d.get("message") ?? ""),
-    ].join("\n");
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("New project enquiry")}&body=${encodeURIComponent(body)}`;
+    const form = e.currentTarget;
+    setState("sending");
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+      form.reset();
+      setState("sent");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setState("error");
+    }
+  }
+
+  if (state === "sent") {
+    return (
+      <div id="form" className="form form-done" role="status">
+        <h2>Thank you — message received.</h2>
+        <p className="form-intro">We&apos;ll read your details and reply within one business day. A copy of your enquiry is saved with our team.</p>
+        <button type="button" className="btn lg" onClick={() => setState("idle")}>Send another message</button>
+      </div>
+    );
   }
 
   return (
     <form id="form" className="form" onSubmit={onSubmit}>
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
       <h2>Tell us about your project</h2>
       <p className="form-intro">A few details are all we need to start the conversation.</p>
 
@@ -58,8 +78,10 @@ export default function ContactForm() {
         <textarea id="vx-message" name="message" rows={5} placeholder="Your idea, goals, and preferred timeline" required />
       </div>
 
-      <p id="email-note" className="form-intro">Opens a draft in your email app for you to review and send.</p>
-      <button type="submit" className="btn primary lg" aria-describedby="email-note">Create enquiry email <span className="btn-arrow" aria-hidden="true">→</span></button>
+      {state === "error" && <p className="form-error" role="alert">{error} You can also email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>}
+      <button type="submit" className="btn primary lg" disabled={state === "sending"}>
+        {state === "sending" ? "Sending…" : <>Send message <span className="btn-arrow" aria-hidden="true">→</span></>}
+      </button>
     </form>
   );
 }

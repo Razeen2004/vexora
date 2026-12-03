@@ -3,6 +3,7 @@ import { Inter, Playfair_Display, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import PageLoader from "@/components/PageLoader";
 import ScrollReveal from "@/components/ScrollReveal";
+import Analytics from "@/components/Analytics";
 
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-space-grotesk" });
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-inter" });
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <PageLoader />
         <ScrollReveal />
+        <Analytics />
         <div className="page">{children}</div>
       </body>
     </html>

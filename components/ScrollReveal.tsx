@@ -28,6 +28,7 @@ export default function ScrollReveal() {
   const pathname = usePathname();
 
   useLayoutEffect(() => {
+    if (pathname.startsWith("/admin")) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const els = Array.from(document.querySelectorAll<HTMLElement>(TARGETS));

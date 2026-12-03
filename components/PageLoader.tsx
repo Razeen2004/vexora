@@ -79,6 +79,8 @@ export default function PageLoader() {
 
   useEffect(() => clear, []);
 
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <div className={`loader${visible ? " is-visible" : ""}`} aria-hidden="true">
       <div className="loader-center">
