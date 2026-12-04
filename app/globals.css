@@ -602,8 +602,7 @@ input, textarea, select, button { font-family: var(--font-body); }
 /* Mobile polish: compact portfolio grid and full-screen video sheet. */
 @media (max-width: 600px) {
   .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-  /* Keep each thumbnail's native project ratio so vertical videos are not cropped. */
-  .work-thumb { aspect-ratio: auto; }
+  .work-thumb { aspect-ratio: 4 / 5; }
   .work-play { width: 2.5rem; height: 2.5rem; margin: -1.25rem 0 0 -1.25rem; }
   .work-play svg { width: 13px; height: 13px; }
   .work-dur { right: 0.5rem; bottom: 0.5rem; font-size: 0.65rem; padding: 0.1rem 0.4rem; }
@@ -648,9 +647,16 @@ input, textarea, select, button { font-family: var(--font-body); }
 .form-done { align-items: flex-start; justify-content: center; min-height: 20rem; }
 
 /* YouTube-hosted projects */
-.work-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
+.work-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; transition: transform 0.5s ease; }
 @media (hover: hover) { .work-card:hover .work-thumb img { transform: scale(1.03); } }
-.player-yt { display: block; border: 0; background: #000; height: min(calc(100vh - 2.5rem), 44rem); max-width: 100%; width: auto; }
+.player-yt { flex-shrink: 0; position: relative; overflow: hidden; background: #000; height: min(calc(100vh - 2.5rem - 3.25rem), 44rem); max-width: 100%; width: auto; }
+.player-yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player-shield { position: absolute; inset: 0; z-index: 2; width: 100%; border: 0; background: transparent; cursor: pointer; }
 @media (max-width: 900px) { .player-yt { height: min(60vh, 34rem); align-self: center; } }
-@media (max-width: 760px) { .player-yt { width: 100%; height: min(58dvh, 36rem); aspect-ratio: auto !important; } }
+@media (max-width: 760px) { .player-yt { height: min(58dvh, 36rem); align-self: center; } }
 @media (prefers-reduced-motion: reduce) { .work-thumb img { transition: none; } }
+.player-cover { position: absolute; inset: 0; z-index: 3; background: #000; display: grid; place-items: center; }
+.player-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.6; }
+.player-spin { position: relative; width: 2.25rem; height: 2.25rem; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.25); border-top-color: var(--primary); animation: player-spin 0.8s linear infinite; }
+@keyframes player-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .player-spin { animation-duration: 2s; } }
