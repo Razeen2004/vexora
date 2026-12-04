@@ -655,3 +655,11 @@ input, textarea, select, button { font-family: var(--font-body); }
 .form-error a { color: var(--ink); text-decoration: underline; }
 .form .btn:disabled { opacity: 0.6; cursor: wait; }
 .form-done { align-items: flex-start; justify-content: center; min-height: 20rem; }
+
+/* YouTube-hosted projects */
+.work-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
+@media (hover: hover) { .work-card:hover .work-thumb img { transform: scale(1.03); } }
+.player-yt { display: block; border: 0; background: #000; height: min(calc(100vh - 2.5rem), 44rem); max-width: 100%; width: auto; }
+@media (max-width: 900px) { .player-yt { height: min(60vh, 34rem); align-self: center; } }
+@media (max-width: 760px) { .player-yt { width: 100%; height: min(58dvh, 36rem); aspect-ratio: auto !important; } }
+@media (prefers-reduced-motion: reduce) { .work-thumb img { transition: none; } }

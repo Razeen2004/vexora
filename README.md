@@ -1,6 +1,6 @@
 # Vexora
 
-Studio website (Next.js) with a built-in admin area: analytics, contact-form enquiries and SMTP settings.
+Studio website (Next.js) with a built-in admin area: contact-form enquiries and SMTP settings.
 
 ## Run locally (no Docker)
 
@@ -15,7 +15,7 @@ Without `DATABASE_URL` the app stores data in local JSON files in `data/` (git-i
 ## Run with Docker (recommended for production)
 
 The compose file starts the website and a PostgreSQL database. All important data
-(enquiries, SMTP settings, analytics) lives in the `pgdata` Docker volume, so it survives restarts and rebuilds.
+(enquiries, SMTP settings) lives in the `pgdata` Docker volume, so it survives restarts and rebuilds.
 
 1. Start:
 
@@ -34,7 +34,7 @@ The compose file starts the website and a PostgreSQL database. All important dat
 
 | Data | Location |
 | --- | --- |
-| Enquiries, analytics, SMTP settings | PostgreSQL (`pgdata` volume). The SMTP password is AES-encrypted. |
+| Enquiries, SMTP settings | PostgreSQL (`pgdata` volume). The SMTP password is AES-encrypted. |
 | Admin username and password | PostgreSQL (`settings` table), password stored only as a salted scrypt hash. Seeded once; never overwritten by later deploys. |
 | Cookie-signing secret | Auto-generated into the `secrets` volume. |
 

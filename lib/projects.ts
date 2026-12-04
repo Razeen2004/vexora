@@ -1,5 +1,7 @@
-export type Project = { slug: string; title: string; kind: string; blurb: string; src: string; duration: string; format: string };
+export type Project = { slug: string; title: string; kind: string; blurb: string; src: string; youtube?: string; duration: string; format: string };
 
+// To serve a video from YouTube instead of this server, add its video id (the part
+// after v= or /shorts/) as `youtube: "xxxxxxxxxxx"`. Without it the local file in src is used.
 export const projects: Project[] = [
   { slug: "coffee-vibes", title: "Coffee Vibes", kind: "Brand Animation", blurb: "A warm, playful menu animation with bold, appetizing motion.", src: "/work/coffee-vibes.mp4", duration: "0:15", format: "Vertical 9:16" },
   { slug: "energy-drink-reveal", title: "Energy Drink Reveal", kind: "Product Animation", blurb: "A high-energy product reveal designed for social launches.", src: "/work/energy-drink-reveal.mp4", duration: "0:20", format: "Vertical 9:16" },

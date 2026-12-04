@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { track } from "@/lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { kinds, projects as allProjects, type Project } from "@/lib/projects";
 
@@ -46,19 +45,24 @@ export default function Portfolio({ moreCard = false, filters = false }: { moreC
             aria-label={`Play ${p.title}`}
           >
             <div className="work-thumb">
-              <video
-                src={`${p.src}#t=0.8`}
-                muted
-                playsInline
-                loop
-                preload="metadata"
-                disablePictureInPicture
-                onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
-                onMouseLeave={(e) => {
-                  e.currentTarget.pause();
-                  e.currentTarget.currentTime = 0.8;
-                }}
-              />
+              {p.youtube ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <video
+                  src={`${p.src}#t=0.8`}
+                  muted
+                  playsInline
+                  loop
+                  preload="metadata"
+                  disablePictureInPicture
+                  onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.pause();
+                    e.currentTarget.currentTime = 0.8;
+                  }}
+                />
+              )}
               <span className="work-play" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24"><path d="M8 5 L19 12 L8 19 Z" fill="#f4f4f6" /></svg>
               </span>
@@ -87,6 +91,8 @@ export default function Portfolio({ moreCard = false, filters = false }: { moreC
 
 function Modal({ projects, index, onClose, onChange }: { projects: Project[]; index: number; onClose: () => void; onChange: (i: number) => void }) {
   const p = projects[index];
+  const [rw, rh] = p.format.match(/(\d+):(\d+)/)?.slice(1).map(Number) ?? [9, 16];
+  const ratio = `${rw} / ${rh}`;
   const videoRef = useRef<HTMLVideoElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [playing, setPlaying] = useState(true);
@@ -126,11 +132,10 @@ function Modal({ projects, index, onClose, onChange }: { projects: Project[]; in
 
   // new video: restart
   useEffect(() => {
-    track({ type: "video", label: p.title });
     setTime(0);
     setDur(0);
     const v = videoRef.current;
-    if (!v) return;
+    if (!v) return; // YouTube embeds autoplay on their own
     v.currentTime = 0;
     v.play().then(() => setPlaying(true)).catch(() => {
       // autoplay with sound blocked -> fall back to muted playback
@@ -158,63 +163,78 @@ function Modal({ projects, index, onClose, onChange }: { projects: Project[]; in
         </button>
 
         <div className="player">
-          <video
-            ref={videoRef}
-            key={p.slug}
-            src={p.src}
-            playsInline
-            loop
-            preload="auto"
-            disablePictureInPicture
-            disableRemotePlayback
-            controlsList="nodownload noplaybackrate noremoteplayback nofullscreen"
-            onContextMenu={(e) => e.preventDefault()}
-            onClick={toggle}
-            onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-            onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
-          />
-          <div className="controls">
-            <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} className="ctl">
-              {playing ? (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="#f4f4f6"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
-              ) : (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="#f4f4f6"><path d="M8 5 L19 12 L8 19 Z" /></svg>
-              )}
-            </button>
-            <span className="time">{fmt(time)}</span>
-            <input
-              type="range"
-              className="seek"
-              min={0}
-              max={dur || 1}
-              step={0.05}
-              value={time}
-              aria-label="Seek"
-              style={{ ["--p" as string]: `${dur ? (time / dur) * 100 : 0}%` }}
-              onChange={(e) => {
-                const t = Number(e.target.value);
-                if (videoRef.current) videoRef.current.currentTime = t;
-                setTime(t);
-              }}
+          {p.youtube ? (
+            <iframe
+              key={p.slug}
+              className="player-yt"
+              style={{ aspectRatio: ratio }}
+              src={`https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${p.youtube}`}
+              title={p.title}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
             />
-            <span className="time">{fmt(dur)}</span>
-            <button
-              type="button"
-              className="ctl"
-              aria-label={muted ? "Unmute" : "Mute"}
-              onClick={() => {
-                const v = videoRef.current;
-                if (!v) return;
-                v.muted = !v.muted;
-                setMuted(v.muted);
-              }}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f4f4f6" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 9v6h4l5 4V5L8 9H4Z" />
-                {muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />}
-              </svg>
-            </button>
-          </div>
+          ) : (
+            <>
+              <video
+                ref={videoRef}
+                key={p.slug}
+                src={p.src}
+                playsInline
+                loop
+                preload="auto"
+                disablePictureInPicture
+                disableRemotePlayback
+                controlsList="nodownload noplaybackrate noremoteplayback nofullscreen"
+                onContextMenu={(e) => e.preventDefault()}
+                onClick={toggle}
+                onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+                onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
+              />
+              <div className="controls">
+                <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} className="ctl">
+                  {playing ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#f4f4f6"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+                  ) : (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#f4f4f6"><path d="M8 5 L19 12 L8 19 Z" /></svg>
+                  )}
+                </button>
+                <span className="time">{fmt(time)}</span>
+                <input
+                  type="range"
+                  className="seek"
+                  min={0}
+                  max={dur || 1}
+                  step={0.05}
+                  value={time}
+                  aria-label="Seek"
+                  style={{ ["--p" as string]: `${dur ? (time / dur) * 100 : 0}%` }}
+                  onChange={(e) => {
+                    const t = Number(e.target.value);
+                    if (videoRef.current) videoRef.current.currentTime = t;
+                    setTime(t);
+                  }}
+                />
+                <span className="time">{fmt(dur)}</span>
+                <button
+                  type="button"
+                  className="ctl"
+                  aria-label={muted ? "Unmute" : "Mute"}
+                  onClick={() => {
+                    const v = videoRef.current;
+                    if (!v) return;
+                    v.muted = !v.muted;
+                    setMuted(v.muted);
+                  }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f4f4f6" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 9v6h4l5 4V5L8 9H4Z" />
+                    {muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />}
+                  </svg>
+                </button>
+              </div>
+            </>
+          )}
         </div>
 
         <aside className="modal-info">
