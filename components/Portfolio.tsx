@@ -44,7 +44,7 @@ export default function Portfolio({ moreCard = false, filters = false }: { moreC
             }}
             aria-label={`Play ${p.title}`}
           >
-            <div className="work-thumb">
+            <div className="work-thumb" style={{ aspectRatio: p.format.match(/(\d+:\d+)/)?.[1].replace(":", " / ") ?? "4 / 5" }}>
               {p.youtube ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={`https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" />
