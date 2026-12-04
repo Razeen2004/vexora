@@ -1,59 +1,17 @@
-# Deploy (Easypanel / any server with a reverse proxy):  docker compose up -d --build
-#   -> point the domain at service "web", port 3000.  Admin: /admin
-# Run on your own computer instead (publishes http://localhost:3100):
-#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
-#
-# Nothing needs to be configured. On first start the signing secret is generated
-# and the admin account (adminuser / adminuser) is seeded into the database once.
-# Change the password right away in Admin -> Settings.
-# Optional overrides in a ".env" file: COOKIE_SECURE=true, POSTGRES_PASSWORD.
-#
-# Data (enquiries, SMTP settings) lives in the "pgdata" volume,
-# generated secrets in the "secrets" volume. Both survive restarts and rebuilds.
+# One web service; no database or persistent app storage required.
 services:
-  db:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: vexora
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vexora-internal-db}
-      POSTGRES_DB: vexora
-    # Small-server tuning: Postgres idles at roughly 30-40 MB instead of grabbing more.
-    command: >
-      postgres -c shared_buffers=16MB -c max_connections=15 -c work_mem=2MB
-      -c maintenance_work_mem=16MB -c effective_cache_size=64MB -c wal_buffers=1MB
-      -c autovacuum_max_workers=1
-    mem_limit: 160m
-    cpus: 0.5
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    # not published: only the web container can reach the database
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U vexora -d vexora"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   web:
     build: .
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-    mem_limit: 256m   # hard cap so this site can never starve your other services
+    mem_limit: 256m
     cpus: 0.5
-    # No host port is published (so nothing can clash on a shared server). A reverse
-    # proxy such as Easypanel/Traefik should forward the domain to web:3000.
     expose:
       - "3000"
-    volumes:
-      - secrets:/secrets
     environment:
-      DATABASE_URL: postgres://vexora:${POSTGRES_PASSWORD:-vexora-internal-db}@db:5432/vexora
-      SESSION_SECRET: ${SESSION_SECRET:-}
-      # Set to "true" once the site is served over HTTPS
-      COOKIE_SECURE: ${COOKIE_SECURE:-false}
-
-volumes:
-  pgdata:
-  secrets:
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Vexora Website}
+      SMTP_TO: ${SMTP_TO:-}

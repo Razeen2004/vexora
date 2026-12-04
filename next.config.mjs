@@ -4,7 +4,6 @@ const longCache = [{ key: "Cache-Control", value: `public, max-age=${day * 30}, 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
-  serverExternalPackages: ["pg"],
   poweredByHeader: false,
   compress: true,
   // Images are pre-sized in /public, so the on-demand optimizer (sharp) is never loaded: saves RAM.

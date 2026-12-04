@@ -4,6 +4,14 @@ import Footer from "@/components/Footer";
 import Portfolio from "@/components/Portfolio";
 import Hero from "@/components/Hero";
 import Testimonials from "@/components/Testimonials";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Vexora | 3D Animation, Motion Design & Graphic Design",
+  description: "Bring your brand to life with Vexora. Explore custom 3D product animations, 2D explainers, motion graphics and graphic design for your next campaign.",
+  keywords: ["Vexora", "3D animation studio", "2D animation", "motion design", "product animation", "graphic design", "brand animation"],
+  path: "/",
+});
 
 const industries = [
   "E-commerce & Retail",

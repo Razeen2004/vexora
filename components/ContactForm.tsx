@@ -33,7 +33,7 @@ export default function ContactForm() {
     return (
       <div id="form" className="form form-done" role="status">
         <h2>Thank you — message received.</h2>
-        <p className="form-intro">We&apos;ll read your details and reply within one business day. A copy of your enquiry is saved with our team.</p>
+        <p className="form-intro">We&apos;ll read your details and reply within one business day. Your enquiry has been emailed to our team.</p>
         <button type="button" className="btn lg" onClick={() => setState("idle")}>Send another message</button>
       </div>
     );

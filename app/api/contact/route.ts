@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
-import { addQuery, updateQuery } from "@/lib/queries";
+
 import { sendEnquiryEmail } from "@/lib/mail";
 
 export const runtime = "nodejs";
@@ -33,10 +33,10 @@ export async function POST(req: NextRequest) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please enter a valid email address.");
   if (message.length < 10) return fail("Please tell us a little more about your project.");
 
-  const q = await addQuery({ name, email, service: clean(b.type, 80) || "Not specified", budget: clean(b.budget, 120), message });
+  const q = { name, email, service: clean(b.type, 80) || "Not specified", budget: clean(b.budget, 120), message };
   const sent = await sendEnquiryEmail(q);
-  await updateQuery(q.id, sent.ok ? { emailStatus: "sent" } : { emailStatus: "failed", emailError: sent.error.slice(0, 300) });
-
-  // The enquiry is saved either way; the visitor shouldn't see our SMTP problems.
+  if (!sent.ok) {
+    return fail("We couldn't send your message. Please try again shortly or email us directly.", 503);
+  }
   return NextResponse.json({ ok: true });
 }

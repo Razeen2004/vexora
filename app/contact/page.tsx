@@ -1,13 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ContactForm from "@/components/ContactForm";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact Vexora — Let's Talk About Your Project",
-  description: "Tell Vexora about your 3D animation, 2D explainer, or graphic design project. Explore our process, prepare your brief, and get in touch with the studio.",
-};
+export const metadata = pageMetadata({
+  title: "Contact Vexora | Start Your Animation & Design Project",
+  description: "Tell Vexora about your next 3D animation, 2D explainer or graphic design project. Share your brief, budget and timeline to start a conversation with our studio.",
+  keywords: ["contact Vexora", "animation project enquiry", "3D animation services", "2D explainer video", "graphic design services", "motion design studio"],
+  path: "/contact",
+});
 
 const EMAIL = "vexoradesign96@gmail.com";
 const faqs = [

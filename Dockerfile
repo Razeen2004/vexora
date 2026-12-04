@@ -18,9 +18,6 @@ RUN addgroup -S app && adduser -S app -G app
 COPY --from=build --chown=app:app /app/public ./public
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
-COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN mkdir /secrets && chown app:app /secrets
 USER app
 EXPOSE 3000
-ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node", "server.js"]

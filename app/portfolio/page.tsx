@@ -1,11 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import Faq from "@/components/Faq";
 import Portfolio from "@/components/Portfolio";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Vexora — Portfolio" };
+export const metadata = pageMetadata({
+  title: "Animation & Motion Design Portfolio | Vexora",
+  description: "Explore Vexora's animation portfolio: 3D product reveals, brand animations and motion design. Watch recent projects and find inspiration for your brand.",
+  keywords: ["Vexora portfolio", "animation portfolio", "3D product reveals", "product animation examples", "brand animation", "motion design projects"],
+  path: "/portfolio",
+});
 
 const faqs = [
   ["Can I see more work than what's listed here?", "Yes. This page shows a selection of recent projects. Get in touch and we'll share more examples that match your industry and the style you're after."],

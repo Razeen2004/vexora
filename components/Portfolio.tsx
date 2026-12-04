@@ -49,19 +49,8 @@ export default function Portfolio({ moreCard = false, filters = false }: { moreC
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={`https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" />
               ) : (
-                <video
-                  src={`${p.src}#t=0.8`}
-                  muted
-                  playsInline
-                  loop
-                  preload="metadata"
-                  disablePictureInPicture
-                  onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.pause();
-                    e.currentTarget.currentTime = 0.8;
-                  }}
-                />
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.src.replace(/\.mp4$/, ".webp")} alt="" loading="lazy" decoding="async" />
               )}
               <span className="work-play" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24"><path d="M8 5 L19 12 L8 19 Z" fill="#f4f4f6" /></svg>
